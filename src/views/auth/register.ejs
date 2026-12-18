@@ -1,0 +1,92 @@
+<%- include('../partials/header', { pageTitle: 'Create Account' }) %>
+
+<section class="auth-wrapper">
+  <div class="card auth-card">
+    <h1>Create your JobBridge account</h1>
+    <p class="muted">Choose your role to get started as a job seeker or an employer.</p>
+
+    <% if (errors && errors.length > 0) { %>
+      <div class="alert alert-error" role="alert">
+        <ul class="error-list">
+          <% errors.forEach(function(err) { %>
+            <li><%= err %></li>
+          <% }) %>
+        </ul>
+      </div>
+    <% } %>
+
+    <form action="/auth/register" method="POST" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+      <div class="form-group">
+        <label for="register-email">Email address</label>
+        <input
+          id="register-email"
+          name="email"
+          type="email"
+          autocomplete="email"
+          required
+          value="<%= formData.email %>"
+        />
+      </div>
+
+      <fieldset class="form-group role-fieldset">
+        <legend>Account role</legend>
+        <div class="role-options">
+          <label class="role-option">
+            <input
+              type="radio"
+              name="role"
+              value="seeker"
+              <%= formData.role === 'seeker' ? 'checked' : '' %>
+              required
+            />
+            <span><strong>Job Seeker</strong> — build a profile &amp; apply for jobs</span>
+          </label>
+          <label class="role-option">
+            <input
+              type="radio"
+              name="role"
+              value="employer"
+              <%= formData.role === 'employer' ? 'checked' : '' %>
+              required
+            />
+            <span><strong>Employer</strong> — post job listings &amp; review applicants</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="form-group">
+        <label for="register-password">Password (minimum 8 characters)</label>
+        <input
+          id="register-password"
+          name="password"
+          type="password"
+          autocomplete="new-password"
+          minlength="8"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="register-confirm">Confirm password</label>
+        <input
+          id="register-confirm"
+          name="confirm_password"
+          type="password"
+          autocomplete="new-password"
+          minlength="8"
+          required
+        />
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+    </form>
+
+    <p class="auth-footer">
+      Already have an account? <a href="/auth/login">Log in</a>
+    </p>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>
