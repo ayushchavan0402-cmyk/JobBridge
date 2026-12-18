@@ -1,0 +1,107 @@
+<%- include('../partials/header', { pageTitle: job.title }) %>
+
+<article class="card">
+  <div class="section-header">
+    <div>
+      <h1><%= job.title %></h1>
+      <p class="job-company">
+        <a href="/employers/<%= job.employer_id %>"><%= job.company_name || 'Employer' %></a>
+      </p>
+    </div>
+    <div class="action-row">
+      <span class="badge"><%= job.job_type %></span>
+      <% if (job.is_filled) { %>
+        <span class="badge badge-closed">Filled</span>
+      <% } else if (isExpired) { %>
+        <span class="badge badge-closed">Expired</span>
+      <% } else { %>
+        <span class="badge badge-open">Open</span>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="job-meta mt-md">
+    <span><strong>Location:</strong> <%= job.location %></span>
+    <% if (job.salary_range) { %>
+      <span><strong>Salary:</strong> <%= job.salary_range %></span>
+    <% } %>
+    <span><strong>Deadline:</strong> <%= job.application_deadline %></span>
+  </div>
+
+  <% if (currentUser && currentUser.role === 'employer' && currentUser.id === job.employer_id) { %>
+    <div class="action-row mt-md">
+      <a href="/dashboard/employer/jobs/<%= job.id %>/applicants" class="btn btn-primary btn-sm">View Applicants</a>
+      <a href="/jobs/<%= job.id %>/edit" class="btn btn-secondary btn-sm">Edit Job</a>
+    </div>
+  <% } %>
+
+  <hr class="divider" />
+
+  <h2>Description</h2>
+  <p class="pre-wrap"><%= job.description %></p>
+
+  <h2 class="mt-md">Requirements</h2>
+  <p class="pre-wrap"><%= job.requirements %></p>
+</article>
+
+<section class="card mt-lg" aria-labelledby="apply-heading">
+  <h2 id="apply-heading">Apply for this role</h2>
+
+  <% if (applyErrors && applyErrors.length > 0) { %>
+    <div class="alert alert-error" role="alert">
+      <ul class="error-list">
+        <% applyErrors.forEach(function(err) { %>
+          <li><%= err %></li>
+        <% }) %>
+      </ul>
+    </div>
+  <% } %>
+
+  <% if (isClosed) { %>
+    <p class="muted">
+      <%= job.is_filled ? 'This position has been filled and is no longer accepting applications.' : 'The application deadline for this position has passed.' %>
+    </p>
+  <% } else if (!currentUser) { %>
+    <p>
+      Please <a href="/auth/login">log in</a> or <a href="/auth/register">create a job seeker account</a> to apply.
+    </p>
+  <% } else if (currentUser.role !== 'seeker') { %>
+    <p class="muted">Only job seeker accounts can submit applications.</p>
+  <% } else if (existingApplication) { %>
+    <div class="alert alert-success" role="status">
+      You have already applied for this job. Current status: <strong><%= existingApplication.status %></strong>.
+    </div>
+    <a href="/dashboard/seeker" class="btn btn-secondary btn-sm">Manage in My Applications</a>
+  <% } else { %>
+    <form action="/jobs/<%= job.id %>/apply" method="POST" enctype="multipart/form-data">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+      <div class="form-group">
+        <label for="apply-resume">Resume PDF (max 5 MB)</label>
+        <input id="apply-resume" name="resume" type="file" accept="application/pdf,.pdf" />
+        <% if (seekerProfile && seekerProfile.resume_filename) { %>
+          <p class="help-text">
+            Optional if you want to reuse your saved profile resume:
+            <strong><%= seekerProfile.resume_original_name || 'resume.pdf' %></strong>
+          </p>
+        <% } else { %>
+          <p class="help-text">Required: upload a PDF resume (or add one in your profile first).</p>
+        <% } %>
+      </div>
+
+      <div class="form-group">
+        <label for="apply-cover">Cover letter (optional)</label>
+        <textarea
+          id="apply-cover"
+          name="cover_letter"
+          rows="4"
+          placeholder="Briefly explain why you are a strong fit for this role..."
+        ><%= coverLetter || '' %></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Submit Application</button>
+    </form>
+  <% } %>
+</section>
+
+<%- include('../partials/footer') %>

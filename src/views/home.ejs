@@ -1,39 +1,137 @@
-<%- include('partials/header', { pageTitle: 'Open-Source Job Portal' }) %>
+<%- include('partials/header', { pageTitle: 'Browse Open Jobs' }) %>
 
 <section class="hero">
   <h1>Find your next opportunity on JobBridge</h1>
   <p class="hero-subtitle">
-    Connecting job seekers with employers through a fast, transparent, open-source hiring portal.
+    Search open roles from verified employers, apply with your PDF resume, and track your applications in one place.
   </p>
-  <div class="hero-stats">
-    <span><strong><%= openJobCount %></strong> active job <%= openJobCount === 1 ? 'listing' : 'listings' %> ready to explore</span>
-  </div>
+  <form action="/" method="GET" class="search-form" role="search" aria-label="Search jobs">
+    <div class="search-grid">
+      <div class="form-group">
+        <label for="search-q">Keywords</label>
+        <input
+          id="search-q"
+          name="q"
+          type="search"
+          placeholder="Title, skill, or company"
+          value="<%= filters.q %>"
+        />
+      </div>
+      <div class="form-group">
+        <label for="search-location">Location</label>
+        <input
+          id="search-location"
+          name="location"
+          type="text"
+          placeholder="e.g. Remote, Austin"
+          value="<%= filters.location %>"
+        />
+      </div>
+      <div class="form-group">
+        <label for="search-type">Job Type</label>
+        <select id="search-type" name="job_type">
+          <option value="">All types</option>
+          <% jobTypes.forEach(function(type) { %>
+            <option value="<%= type %>" <%= filters.job_type === type ? 'selected' : '' %>>
+              <%= type %>
+            </option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="search-date">Date Posted</label>
+        <select id="search-date" name="date_posted">
+          <option value="" <%= !filters.date_posted ? 'selected' : '' %>>Any time</option>
+          <option value="24h" <%= filters.date_posted === '24h' ? 'selected' : '' %>>Last 24 hours</option>
+          <option value="7d" <%= filters.date_posted === '7d' ? 'selected' : '' %>>Last 7 days</option>
+          <option value="30d" <%= filters.date_posted === '30d' ? 'selected' : '' %>>Last 30 days</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="search-sort">Sort By</label>
+        <select id="search-sort" name="sort">
+          <option value="newest" <%= filters.sort === 'newest' ? 'selected' : '' %>>Newest first</option>
+          <option value="deadline" <%= filters.sort === 'deadline' ? 'selected' : '' %>>Deadline soonest</option>
+          <option value="oldest" <%= filters.sort === 'oldest' ? 'selected' : '' %>>Oldest first</option>
+        </select>
+      </div>
+    </div>
+    <div class="search-actions">
+      <button type="submit" class="btn btn-primary">Search Jobs</button>
+      <% if (filters.q || filters.location || filters.job_type || filters.date_posted || (filters.sort && filters.sort !== 'newest')) { %>
+        <a href="/" class="btn btn-secondary">Clear Filters</a>
+      <% } %>
+    </div>
+  </form>
 </section>
 
-<section class="card" aria-labelledby="setup-heading">
-  <h2 id="setup-heading">Phase 1: Database &amp; Server Ready</h2>
-  <p>
-    The Express server, SQLite database schema, persistent session store, and seed data are active.
-    Search, authentication, profiles, job listings, applications, and dashboards will be added in the upcoming phases.
-  </p>
+<section aria-labelledby="results-heading">
+  <div class="section-header">
+    <h2 id="results-heading">
+      <%= total %> Open <%= total === 1 ? 'Position' : 'Positions' %>
+    </h2>
+    <% if (totalPages > 1) { %>
+      <span class="muted">Page <%= page %> of <%= totalPages %></span>
+    <% } %>
+  </div>
+
   <% if (jobs && jobs.length > 0) { %>
-    <h3 class="mt-md">Seeded Open Listings Preview</h3>
-    <ul class="preview-list">
+    <div class="job-grid">
       <% jobs.forEach(function(job) { %>
-        <li class="preview-item">
-          <div>
-            <strong><%= job.title %></strong>
-            <span class="muted">at <%= job.company_name || 'Employer' %></span>
-          </div>
-          <div class="preview-meta">
+        <article class="card job-card">
+          <div class="job-card-top">
+            <div>
+              <h3 class="job-title">
+                <a href="/jobs/<%= job.id %>"><%= job.title %></a>
+              </h3>
+              <p class="job-company">
+                <a href="/employers/<%= job.employer_id %>"><%= job.company_name || 'Employer' %></a>
+              </p>
+            </div>
             <span class="badge"><%= job.job_type %></span>
-            <span class="muted"><%= job.location %></span>
           </div>
-        </li>
+          <p class="job-snippet">
+            <%= job.description.length > 150 ? job.description.slice(0, 150) + '...' : job.description %>
+          </p>
+          <div class="job-meta">
+            <span><strong>Location:</strong> <%= job.location %></span>
+            <% if (job.salary_range) { %>
+              <span><strong>Salary:</strong> <%= job.salary_range %></span>
+            <% } %>
+            <span><strong>Deadline:</strong> <%= job.application_deadline %></span>
+          </div>
+          <div class="job-card-footer">
+            <a href="/jobs/<%= job.id %>" class="btn btn-secondary btn-sm">View Details</a>
+          </div>
+        </article>
       <% }) %>
-    </ul>
+    </div>
+
+    <% if (totalPages > 1) { %>
+      <nav class="pagination" aria-label="Search results pagination">
+        <% if (page > 1) { %>
+          <a
+            class="btn btn-secondary btn-sm"
+            href="/?q=<%= encodeURIComponent(filters.q) %>&location=<%= encodeURIComponent(filters.location) %>&job_type=<%= encodeURIComponent(filters.job_type) %>&date_posted=<%= encodeURIComponent(filters.date_posted) %>&sort=<%= encodeURIComponent(filters.sort) %>&page=<%= page - 1 %>"
+          >Previous</a>
+        <% } %>
+        <span class="pagination-info">Page <%= page %> of <%= totalPages %></span>
+        <% if (page < totalPages) { %>
+          <a
+            class="btn btn-secondary btn-sm"
+            href="/?q=<%= encodeURIComponent(filters.q) %>&location=<%= encodeURIComponent(filters.location) %>&job_type=<%= encodeURIComponent(filters.job_type) %>&date_posted=<%= encodeURIComponent(filters.date_posted) %>&sort=<%= encodeURIComponent(filters.sort) %>&page=<%= page + 1 %>"
+          >Next</a>
+        <% } %>
+      </nav>
+    <% } %>
   <% } else { %>
-    <p class="muted">No seeded jobs found yet. Run <code>npm run seed</code> to load demo data.</p>
+    <div class="card empty-state">
+      <h3>No matching open jobs found</h3>
+      <p class="muted">
+        Try broadening your keywords, changing location, or clearing filters to see all available roles.
+      </p>
+      <a href="/" class="btn btn-primary mt-md">Reset Search</a>
+    </div>
   <% } %>
 </section>
 

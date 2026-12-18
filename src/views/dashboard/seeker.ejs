@@ -1,0 +1,59 @@
+<%- include('../partials/header', { pageTitle: 'My Applications' }) %>
+
+<div class="section-header">
+  <div>
+    <h1>My Applications</h1>
+    <p class="muted">Track the status of your submitted job applications.</p>
+  </div>
+  <a href="/" class="btn btn-primary btn-sm">Browse Jobs</a>
+</div>
+
+<% if (applications && applications.length > 0) { %>
+  <div class="stack">
+    <% applications.forEach(function(app) { %>
+      <article class="card dashboard-item">
+        <div class="dashboard-main">
+          <div class="section-header">
+            <div>
+              <h2 class="job-title">
+                <a href="/jobs/<%= app.job_id %>"><%= app.job_title %></a>
+              </h2>
+              <p class="job-company">
+                <a href="/employers/<%= app.employer_id %>"><%= app.company_name || 'Employer' %></a>
+                &middot; <%= app.job_location %>
+              </p>
+            </div>
+            <span class="badge badge-status-<%= app.status.toLowerCase() %>"><%= app.status %></span>
+          </div>
+          <p class="muted">
+            Applied on <%= app.created_at.slice(0, 10) %> &middot;
+            Resume: <a href="/files/resumes/application/<%= app.id %>"><%= app.resume_original_name %></a>
+          </p>
+          <% if (app.cover_letter) { %>
+            <p class="pre-wrap mt-sm"><%= app.cover_letter %></p>
+          <% } %>
+        </div>
+        <div class="action-row mt-md">
+          <form action="/applications/<%= app.id %>/withdraw" method="POST" class="inline-form">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <button
+              type="submit"
+              class="btn btn-danger btn-sm"
+              data-confirm="Withdraw your application for this job?"
+            >
+              Withdraw Application
+            </button>
+          </form>
+        </div>
+      </article>
+    <% }) %>
+  </div>
+<% } else { %>
+  <div class="card empty-state">
+    <h2>No applications yet</h2>
+    <p class="muted">Browse open jobs and submit your first application.</p>
+    <a href="/" class="btn btn-primary mt-md">Find Jobs</a>
+  </div>
+<% } %>
+
+<%- include('../partials/footer') %>

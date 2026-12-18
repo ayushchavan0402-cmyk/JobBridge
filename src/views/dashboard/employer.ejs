@@ -1,0 +1,75 @@
+<%- include('../partials/header', { pageTitle: 'Employer Dashboard' }) %>
+
+<div class="section-header">
+  <div>
+    <h1>Employer Dashboard</h1>
+    <p class="muted">Manage your job listings and review incoming applicants.</p>
+  </div>
+  <a href="/jobs/new" class="btn btn-primary btn-sm">Post a New Job</a>
+</div>
+
+<% if (jobs && jobs.length > 0) { %>
+  <div class="stack">
+    <% jobs.forEach(function(job) { %>
+      <% const isExpired = job.application_deadline < today; %>
+      <article class="card dashboard-item">
+        <div class="section-header">
+          <div>
+            <h2 class="job-title">
+              <a href="/jobs/<%= job.id %>"><%= job.title %></a>
+            </h2>
+            <p class="muted">
+              <%= job.location %> &middot; <span class="capitalize"><%= job.job_type %></span> &middot;
+              Deadline: <%= job.application_deadline %>
+            </p>
+          </div>
+          <div class="action-row">
+            <% if (job.is_filled) { %>
+              <span class="badge badge-closed">Filled</span>
+            <% } else if (isExpired) { %>
+              <span class="badge badge-closed">Expired</span>
+            <% } else { %>
+              <span class="badge badge-open">Open</span>
+            <% } %>
+            <span class="badge">
+              <%= job.applicant_count %> <%= job.applicant_count === 1 ? 'applicant' : 'applicants' %>
+            </span>
+          </div>
+        </div>
+
+        <div class="action-row mt-md">
+          <a href="/dashboard/employer/jobs/<%= job.id %>/applicants" class="btn btn-primary btn-sm">
+            View Applicants (<%= job.applicant_count %>)
+          </a>
+          <a href="/jobs/<%= job.id %>/edit" class="btn btn-secondary btn-sm">Edit</a>
+
+          <form action="/jobs/<%= job.id %>/toggle-filled" method="POST" class="inline-form">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <button type="submit" class="btn btn-secondary btn-sm">
+              <%= job.is_filled ? 'Reopen Job' : 'Mark as Filled' %>
+            </button>
+          </form>
+
+          <form action="/jobs/<%= job.id %>/delete" method="POST" class="inline-form">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <button
+              type="submit"
+              class="btn btn-danger btn-sm"
+              data-confirm="Delete this job listing and all its applications?"
+            >
+              Delete
+            </button>
+          </form>
+        </div>
+      </article>
+    <% }) %>
+  </div>
+<% } else { %>
+  <div class="card empty-state">
+    <h2>No job listings yet</h2>
+    <p class="muted">Post your first job listing to start receiving applications.</p>
+    <a href="/jobs/new" class="btn btn-primary mt-md">Post a Job</a>
+  </div>
+<% } %>
+
+<%- include('../partials/footer') %>

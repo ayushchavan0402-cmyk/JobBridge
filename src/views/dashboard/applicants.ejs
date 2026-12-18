@@ -1,0 +1,77 @@
+<%- include('../partials/header', { pageTitle: 'Applicants — ' + job.title }) %>
+
+<div class="section-header">
+  <div>
+    <h1>Applicants for <%= job.title %></h1>
+    <p class="muted">
+      <%= applicants.length %> <%= applicants.length === 1 ? 'applicant' : 'applicants' %> &middot;
+      Deadline: <%= job.application_deadline %>
+    </p>
+  </div>
+  <a href="/dashboard/employer" class="btn btn-secondary btn-sm">Back to Dashboard</a>
+</div>
+
+<% if (applicants && applicants.length > 0) { %>
+  <div class="stack">
+    <% applicants.forEach(function(app) { %>
+      <article class="card">
+        <div class="section-header">
+          <div>
+            <h2><%= app.full_name || app.seeker_email %></h2>
+            <p class="muted">
+              <%= app.seeker_email %>
+              <% if (app.phone) { %> &middot; <%= app.phone %><% } %>
+              <% if (app.seeker_location) { %> &middot; <%= app.seeker_location %><% } %>
+            </p>
+          </div>
+          <span class="badge badge-status-<%= app.status.toLowerCase() %>"><%= app.status %></span>
+        </div>
+
+        <% if (app.headline) { %>
+          <p class="mt-sm"><strong>Headline:</strong> <%= app.headline %></p>
+        <% } %>
+        <% if (app.skills) { %>
+          <p class="mt-sm"><strong>Skills:</strong> <%= app.skills %></p>
+        <% } %>
+        <% if (app.education) { %>
+          <p class="mt-sm pre-wrap"><strong>Education:</strong> <%= app.education %></p>
+        <% } %>
+        <% if (app.work_history) { %>
+          <p class="mt-sm pre-wrap"><strong>Work History:</strong> <%= app.work_history %></p>
+        <% } %>
+        <% if (app.cover_letter) { %>
+          <div class="cover-letter-box mt-md">
+            <strong>Cover Letter</strong>
+            <p class="pre-wrap"><%= app.cover_letter %></p>
+          </div>
+        <% } %>
+
+        <div class="applicant-actions mt-md">
+          <a href="/files/resumes/application/<%= app.id %>" class="btn btn-secondary btn-sm">
+            Download Resume (<%= app.resume_original_name %>)
+          </a>
+
+          <form action="/applications/<%= app.id %>/status" method="POST" class="status-form">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <label for="status-<%= app.id %>">Status:</label>
+            <select id="status-<%= app.id %>" name="status">
+              <% statuses.forEach(function(status) { %>
+                <option value="<%= status %>" <%= app.status === status ? 'selected' : '' %>>
+                  <%= status %>
+                </option>
+              <% }) %>
+            </select>
+            <button type="submit" class="btn btn-primary btn-sm">Update Status</button>
+          </form>
+        </div>
+      </article>
+    <% }) %>
+  </div>
+<% } else { %>
+  <div class="card empty-state">
+    <h2>No applicants yet</h2>
+    <p class="muted">When candidates apply for this role, their details and resumes will appear here.</p>
+  </div>
+<% } %>
+
+<%- include('../partials/footer') %>

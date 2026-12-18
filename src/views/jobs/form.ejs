@@ -1,0 +1,99 @@
+<%- include('../partials/header', { pageTitle: mode === 'edit' ? 'Edit Job Listing' : 'Post a New Job' }) %>
+
+<section class="card form-card">
+  <h1><%= mode === 'edit' ? 'Edit Job Listing' : 'Post a New Job' %></h1>
+  <p class="muted">Provide clear details so qualified candidates can review and apply.</p>
+
+  <% if (errors && errors.length > 0) { %>
+    <div class="alert alert-error" role="alert">
+      <ul class="error-list">
+        <% errors.forEach(function(err) { %>
+          <li><%= err %></li>
+        <% }) %>
+      </ul>
+    </div>
+  <% } %>
+
+  <form action="<%= mode === 'edit' ? '/jobs/' + job.id : '/jobs' %>" method="POST">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+    <div class="form-group">
+      <label for="job-title">Job title *</label>
+      <input
+        id="job-title"
+        name="title"
+        type="text"
+        required
+        placeholder="e.g. Junior Backend Developer"
+        value="<%= job.title || '' %>"
+      />
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="job-location">Location *</label>
+        <input
+          id="job-location"
+          name="location"
+          type="text"
+          required
+          placeholder="e.g. Remote, Seattle, WA"
+          value="<%= job.location || '' %>"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="job-type">Job type *</label>
+        <select id="job-type" name="job_type" required>
+          <% jobTypes.forEach(function(type) { %>
+            <option value="<%= type %>" <%= job.job_type === type ? 'selected' : '' %>>
+              <%= type %>
+            </option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="job-salary">Salary range (optional)</label>
+        <input
+          id="job-salary"
+          name="salary_range"
+          type="text"
+          placeholder="e.g. $70,000 - $90,000"
+          value="<%= job.salary_range || '' %>"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="job-deadline">Application deadline *</label>
+        <input
+          id="job-deadline"
+          name="application_deadline"
+          type="date"
+          required
+          min="<%= mode === 'create' ? today : '' %>"
+          value="<%= job.application_deadline || '' %>"
+        />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="job-description">Job description *</label>
+      <textarea id="job-description" name="description" rows="5" required><%= job.description || '' %></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="job-requirements">Requirements *</label>
+      <textarea id="job-requirements" name="requirements" rows="4" required><%= job.requirements || '' %></textarea>
+    </div>
+
+    <div class="action-row">
+      <button type="submit" class="btn btn-primary">
+        <%= mode === 'edit' ? 'Save Changes' : 'Publish Job' %>
+      </button>
+      <a href="/dashboard/employer" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</section>
+
+<%- include('../partials/footer') %>
