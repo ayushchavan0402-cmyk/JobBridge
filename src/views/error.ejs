@@ -1,0 +1,11 @@
+<%- include('partials/header', { pageTitle: statusCode + ' Error' }) %>
+
+<section class="card error-card" aria-labelledby="error-heading">
+  <h1 id="error-heading"><%= statusCode %> — <%= title %></h1>
+  <p><%= message %></p>
+  <p class="mt-md">
+    <a href="/" class="btn btn-primary">Return to Home</a>
+  </p>
+</section>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,40 @@
+<%- include('partials/header', { pageTitle: 'Open-Source Job Portal' }) %>
+
+<section class="hero">
+  <h1>Find your next opportunity on JobBridge</h1>
+  <p class="hero-subtitle">
+    Connecting job seekers with employers through a fast, transparent, open-source hiring portal.
+  </p>
+  <div class="hero-stats">
+    <span><strong><%= openJobCount %></strong> active job <%= openJobCount === 1 ? 'listing' : 'listings' %> ready to explore</span>
+  </div>
+</section>
+
+<section class="card" aria-labelledby="setup-heading">
+  <h2 id="setup-heading">Phase 1: Database &amp; Server Ready</h2>
+  <p>
+    The Express server, SQLite database schema, persistent session store, and seed data are active.
+    Search, authentication, profiles, job listings, applications, and dashboards will be added in the upcoming phases.
+  </p>
+  <% if (jobs && jobs.length > 0) { %>
+    <h3 class="mt-md">Seeded Open Listings Preview</h3>
+    <ul class="preview-list">
+      <% jobs.forEach(function(job) { %>
+        <li class="preview-item">
+          <div>
+            <strong><%= job.title %></strong>
+            <span class="muted">at <%= job.company_name || 'Employer' %></span>
+          </div>
+          <div class="preview-meta">
+            <span class="badge"><%= job.job_type %></span>
+            <span class="muted"><%= job.location %></span>
+          </div>
+        </li>
+      <% }) %>
+    </ul>
+  <% } else { %>
+    <p class="muted">No seeded jobs found yet. Run <code>npm run seed</code> to load demo data.</p>
+  <% } %>
+</section>
+
+<%- include('partials/footer') %>
