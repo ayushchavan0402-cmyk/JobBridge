@@ -52,13 +52,20 @@ describe('Render & Production Deployment Readiness', () => {
     expect(health.status).toBe(200);
     expect(health.body.status).toBe('ok');
 
-    // Trigger an unhandled 500 error (e.g. closing DB before hitting /)
-    closeDb();
+    // Trigger an unhandled 500 error in search without closing the session store DB
+    const originalPrepare = db.prepare.bind(db);
+    jest.spyOn(db, 'prepare').mockImplementation((sql) => {
+      if (sql.includes('FROM jobs')) {
+        throw new Error('Simulated internal SQL failure details');
+      }
+      return originalPrepare(sql);
+    });
+
     const res = await request(app).get('/');
     expect(res.status).toBe(500);
     expect(res.text).toContain('Something went wrong on our side');
+    expect(res.text).not.toContain('Simulated internal SQL failure details');
     expect(res.text).not.toContain('TypeError');
-    expect(res.text).not.toContain('SqliteError');
   });
 
   test('ensureStorageDirectories automatically creates DB parent and upload folders', () => {

@@ -1,18 +1,21 @@
 const fs = require('fs');
 const path = require('path');
+const Database = require('better-sqlite3');
 const env = require('./config/env');
 const { initDb } = require('./config/db');
 const { seedDatabase } = require('./db/seed');
 const { createApp } = require('./app');
 
 /**
- * Ensures required runtime directories exist (database folder and private resume upload folder).
+ * Ensures required runtime directories exist (database, session store, and private upload folders).
  *
- * @param {{ dbPath: string, uploadDir: string }} paths
+ * @param {{ dbPath?: string, sessionDbPath?: string, uploadDir?: string }} paths
  */
-function ensureStorageDirectories({ dbPath, uploadDir }) {
-  if (dbPath && dbPath !== ':memory:') {
-    fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+function ensureStorageDirectories({ dbPath, sessionDbPath, uploadDir }) {
+  for (const filePath of [dbPath, sessionDbPath]) {
+    if (filePath && filePath !== ':memory:') {
+      fs.mkdirSync(path.dirname(filePath), { recursive: true });
+    }
   }
   if (uploadDir) {
     fs.mkdirSync(uploadDir, { recursive: true });
@@ -45,6 +48,7 @@ async function startServer() {
 
   ensureStorageDirectories({
     dbPath: env.dbPath,
+    sessionDbPath: env.sessionDbPath,
     uploadDir: env.uploadDir,
   });
 
@@ -54,7 +58,14 @@ async function startServer() {
     console.log('SEED_ON_START=true: demo data seeded into empty database.');
   }
 
-  const app = createApp(db);
+  // Open a dedicated session SQLite connection if SESSION_DB_PATH differs from DB_PATH
+  let sessionDb = db;
+  if (env.sessionDbPath && env.sessionDbPath !== env.dbPath && env.sessionDbPath !== ':memory:') {
+    sessionDb = new Database(env.sessionDbPath);
+    sessionDb.pragma('journal_mode = WAL');
+  }
+
+  const app = createApp(db, { sessionDb });
 
   return app.listen(env.port, '0.0.0.0', () => {
     console.log(`JobBridge server listening on http://0.0.0.0:${env.port}`);
