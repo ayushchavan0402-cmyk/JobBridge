@@ -1,0 +1,51 @@
+<%- include('../partials/header', { pageTitle: profile.company_name || 'Company Profile' }) %>
+
+<section class="card">
+  <h1><%= profile.company_name || 'Employer' %></h1>
+  <div class="job-meta">
+    <% if (profile.location) { %>
+      <span><strong>Location:</strong> <%= profile.location %></span>
+    <% } %>
+    <% if (profile.website) { %>
+      <span>
+        <strong>Website:</strong>
+        <a href="<%= profile.website %>" target="_blank" rel="noopener noreferrer"><%= profile.website %></a>
+      </span>
+    <% } %>
+    <% if (profile.contact_email) { %>
+      <span><strong>Contact:</strong> <%= profile.contact_email %></span>
+    <% } %>
+  </div>
+  <% if (profile.description) { %>
+    <p class="mt-md pre-wrap"><%= profile.description %></p>
+  <% } %>
+</section>
+
+<section class="mt-lg" aria-labelledby="company-jobs-heading">
+  <h2 id="company-jobs-heading">Open Positions (<%= jobs.length %>)</h2>
+  <% if (jobs.length > 0) { %>
+    <div class="job-grid">
+      <% jobs.forEach(function(job) { %>
+        <article class="card job-card">
+          <div class="job-card-top">
+            <h3 class="job-title"><a href="/jobs/<%= job.id %>"><%= job.title %></a></h3>
+            <span class="badge"><%= job.job_type %></span>
+          </div>
+          <div class="job-meta">
+            <span><strong>Location:</strong> <%= job.location %></span>
+            <span><strong>Deadline:</strong> <%= job.application_deadline %></span>
+          </div>
+          <div class="job-card-footer">
+            <a href="/jobs/<%= job.id %>" class="btn btn-secondary btn-sm">View Details</a>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  <% } else { %>
+    <div class="card empty-state">
+      <p class="muted">This employer currently has no open job listings.</p>
+    </div>
+  <% } %>
+</section>
+
+<%- include('../partials/footer') %>

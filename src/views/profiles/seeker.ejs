@@ -1,0 +1,110 @@
+<%- include('../partials/header', { pageTitle: 'Seeker Profile' }) %>
+
+<section class="card form-card">
+  <div class="section-header">
+    <div>
+      <h1>Job Seeker Profile</h1>
+      <p class="muted">Keep your contact details, experience, and PDF resume up to date.</p>
+    </div>
+    <a href="/dashboard/seeker" class="btn btn-secondary btn-sm">My Applications</a>
+  </div>
+
+  <% if (errors && errors.length > 0) { %>
+    <div class="alert alert-error" role="alert">
+      <ul class="error-list">
+        <% errors.forEach(function(err) { %>
+          <li><%= err %></li>
+        <% }) %>
+      </ul>
+    </div>
+  <% } %>
+
+  <form action="/profile/seeker" method="POST" enctype="multipart/form-data">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="seeker-name">Full name *</label>
+        <input
+          id="seeker-name"
+          name="full_name"
+          type="text"
+          required
+          value="<%= profile.full_name || '' %>"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="seeker-phone">Phone number</label>
+        <input
+          id="seeker-phone"
+          name="phone"
+          type="tel"
+          value="<%= profile.phone || '' %>"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="seeker-location">Location</label>
+        <input
+          id="seeker-location"
+          name="location"
+          type="text"
+          placeholder="e.g. Austin, TX or Remote"
+          value="<%= profile.location || '' %>"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="seeker-headline">Professional headline</label>
+        <input
+          id="seeker-headline"
+          name="headline"
+          type="text"
+          placeholder="e.g. Full-Stack JavaScript Developer"
+          value="<%= profile.headline || '' %>"
+        />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="seeker-skills">Skills (comma-separated)</label>
+      <input
+        id="seeker-skills"
+        name="skills"
+        type="text"
+        placeholder="e.g. Node.js, Express, SQLite, HTML, CSS"
+        value="<%= profile.skills || '' %>"
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="seeker-education">Education</label>
+      <textarea id="seeker-education" name="education" rows="3"><%= profile.education || '' %></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="seeker-work">Work history</label>
+      <textarea id="seeker-work" name="work_history" rows="4"><%= profile.work_history || '' %></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="seeker-resume">Resume (PDF only, max 5 MB)</label>
+      <input id="seeker-resume" name="resume" type="file" accept="application/pdf,.pdf" />
+      <% if (profile.resume_filename) { %>
+        <p class="help-text">
+          Current resume:
+          <a href="/files/resumes/profile/<%= profile.user_id %>">
+            <%= profile.resume_original_name || 'Download Resume PDF' %>
+          </a>
+        </p>
+      <% } else { %>
+        <p class="help-text">No profile resume uploaded yet.</p>
+      <% } %>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save Profile</button>
+  </form>
+</section>
+
+<%- include('../partials/footer') %>

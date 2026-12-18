@@ -1,0 +1,91 @@
+<%- include('../partials/header', { pageTitle: 'Company Profile' }) %>
+
+<section class="card form-card">
+  <div class="section-header">
+    <div>
+      <h1>Employer Company Profile</h1>
+      <p class="muted">Tell candidates about your organization and how to reach you.</p>
+    </div>
+    <div class="action-row">
+      <a href="/employers/<%= profile.user_id %>" class="btn btn-secondary btn-sm">View Public Page</a>
+      <a href="/dashboard/employer" class="btn btn-secondary btn-sm">Dashboard</a>
+    </div>
+  </div>
+
+  <% if (errors && errors.length > 0) { %>
+    <div class="alert alert-error" role="alert">
+      <ul class="error-list">
+        <% errors.forEach(function(err) { %>
+          <li><%= err %></li>
+        <% }) %>
+      </ul>
+    </div>
+  <% } %>
+
+  <form action="/profile/employer" method="POST">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="emp-company">Company name *</label>
+        <input
+          id="emp-company"
+          name="company_name"
+          type="text"
+          required
+          value="<%= profile.company_name || '' %>"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="emp-location">Headquarters / Location</label>
+        <input
+          id="emp-location"
+          name="location"
+          type="text"
+          value="<%= profile.location || '' %>"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="emp-website">Company website</label>
+        <input
+          id="emp-website"
+          name="website"
+          type="url"
+          placeholder="https://example.com"
+          value="<%= profile.website || '' %>"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="emp-email">Contact email</label>
+        <input
+          id="emp-email"
+          name="contact_email"
+          type="email"
+          value="<%= profile.contact_email || '' %>"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="emp-phone">Contact phone</label>
+        <input
+          id="emp-phone"
+          name="contact_phone"
+          type="tel"
+          value="<%= profile.contact_phone || '' %>"
+        />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="emp-description">Company description</label>
+      <textarea id="emp-description" name="description" rows="4"><%= profile.description || '' %></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save Company Profile</button>
+  </form>
+</section>
+
+<%- include('../partials/footer') %>
