@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "JobBridge - An open-source job portal connecting job seekers with employers.",
   "main": "src/server.js",
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",

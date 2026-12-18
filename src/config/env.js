@@ -1,10 +1,30 @@
 const path = require('path');
 const dotenv = require('dotenv');
 
-// Load environment variables from .env when present (skipped/overridden by process.env in CI/tests)
+// Load environment variables from .env when present (ignored/overridden by host env vars)
 dotenv.config({ quiet: true });
 
 const rootDir = path.resolve(__dirname, '../..');
+const PLACEHOLDER_SECRET = 'change-me-to-a-long-random-secret';
+
+/**
+ * Validates required environment variables for production deployments.
+ * Fails fast on startup if SESSION_SECRET is missing or left as a placeholder.
+ *
+ * @param {NodeJS.ProcessEnv} [processEnv]
+ */
+function validateProductionConfig(processEnv = process.env) {
+  if (processEnv.NODE_ENV !== 'production') {
+    return;
+  }
+
+  const secret = processEnv.SESSION_SECRET;
+  if (!secret || !secret.trim() || secret.trim() === PLACEHOLDER_SECRET) {
+    throw new Error(
+      'FATAL: SESSION_SECRET must be set to a strong, non-placeholder value when NODE_ENV=production.'
+    );
+  }
+}
 
 const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
@@ -18,7 +38,9 @@ const env = {
   uploadDir: process.env.UPLOAD_DIR
     ? path.resolve(rootDir, process.env.UPLOAD_DIR)
     : path.join(rootDir, 'uploads', 'resumes'),
+  seedOnStart: process.env.SEED_ON_START === 'true',
   rootDir,
 };
 
 module.exports = env;
+module.exports.validateProductionConfig = validateProductionConfig;
